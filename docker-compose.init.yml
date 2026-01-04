@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   frappe-init:
     image: frappe/bench:latest
@@ -13,12 +11,13 @@ services:
       - redis-cache
       - redis-queue
       - redis-socketio
-    entrypoint: ["/bin/bash", "-lc"]
-    command: >
-      bench new-site $SITE_NAME
-      --mariadb-root-password $MYSQL_ROOT_PASSWORD
-      --admin-password $FRAPPE_ADMIN_PASSWORD
-      --install-app lms
-      "
+    entrypoint: /bin/bash
+    command:
+      - -lc
+      - |
+        bench new-site "$SITE_NAME" \
+          --mariadb-root-password "$MYSQL_ROOT_PASSWORD" \
+          --admin-password "$FRAPPE_ADMIN_PASSWORD" \
+          --install-app lms
 volumes:
   sites:
