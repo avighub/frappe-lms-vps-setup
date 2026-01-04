@@ -1,0 +1,62 @@
+version: "3.8"
+
+services:
+  mariadb:
+    image: mariadb:10.8
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --innodb-buffer-pool-size=256M # Adjust based on your server's RAM
+      - --innodb-log-buffer-size=32M # Adjust based on your server's RAM
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    deploy: # Remove this section if memory is not a constraint
+    resources:
+      limits:
+        memory: 512M
+
+  redis-cache:
+    image: redis:7
+
+  redis-queue:
+    image: redis:7
+
+  redis-socketio:
+    image: redis:7
+
+  backend:
+    image: frappe/bench:latest
+    environment:
+      - SHELL=/bin/bash
+    command: bench start
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+    depends_on:
+      - mariadb
+      - redis-cache
+      - redis-queue
+      - redis-socketio
+    labels:
+      - "traefik.enable=true"
+
+      # 🔑 tell Traefik which Docker network to use
+      - "traefik.docker.network=web"
+
+      # 🔑 HTTPS ROUTER
+      - "traefik.http.routers.learn-brightio-in.rule=Host(`learn.brightio.in`)"
+      - "traefik.http.routers.learn-brightio-in.entrypoints=websecure"
+
+      # 🔑 HTTP ROUTER
+      - "traefik.http.routers.learn-brightio-in-http.rule=Host(`learn.brightio.in`)"
+      - "traefik.http.routers.learn-brightio-in-http.entrypoints=web"
+
+      - "traefik.http.routers.learn-brightio-in.tls=true"
+      - "traefik.http.routers.learn-brightio-in.tls.certresolver=letsencrypt"
+      - "traefik.http.services.learn-brightio-in.loadbalancer.server.port=8000"
+
+volumes:
+  mariadb-data:
+  sites:
