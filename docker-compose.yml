@@ -14,9 +14,9 @@ services:
     volumes:
       - mariadb-data:/var/lib/mysql
     deploy: # Remove this section if memory is not a constraint
-    resources:
-      limits:
-        memory: 512M
+      resources:
+        limits:
+          memory: 512M
 
   redis-cache:
     image: redis:7

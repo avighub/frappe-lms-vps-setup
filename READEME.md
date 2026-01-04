@@ -1,6 +1,6 @@
 ### Clone the Repository
 This repo contains all the scripts to setup Frappe LMS on VPS or Local
-- `clone https://github.com/avighub/frappe-lms-vps-setup.git`
+- `git clone https://github.com/avighub/frappe-lms-vps-setup.git`
 
 ### DNS setup (must be correct first)
 - Add DNS record for a subdomain
