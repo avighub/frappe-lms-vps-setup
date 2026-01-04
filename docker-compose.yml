@@ -16,27 +16,21 @@ services:
         limits:
           memory: 512M
 
-  redis-cache:
-    image: redis:7
-
-  redis-queue:
-    image: redis:7
-
-  redis-socketio:
+  redis:
     image: redis:7
 
   backend:
     image: frappe/bench:latest
     environment:
       - SHELL=/bin/bash
-    command: bench start
+    working_dir: /home/frappe
+    command: bash /workspace/init.sh
     volumes:
-      - sites:/home/frappe/frappe-bench/sites
+      - frappe-bench:/home/frappe
+      - ./init.sh:/workspace/init.sh
     depends_on:
       - mariadb
-      - redis-cache
-      - redis-queue
-      - redis-socketio
+      - redis
     labels:
       - "traefik.enable=true"
 
@@ -57,4 +51,4 @@ services:
 
 volumes:
   mariadb-data:
-  sites:
+  frappe-bench:

@@ -1,7 +1,6 @@
 services:
   frappe-init:
     image: frappe/bench:latest
-    working_dir: /home/frappe
     env_file:
       - .env
     volumes:
@@ -15,6 +14,7 @@ services:
     command:
       - -lc
       - |
+        cd /home/frappe/frappe-bench && \
         bench new-site "$SITE_NAME" \
           --mariadb-root-password "$MYSQL_ROOT_PASSWORD" \
           --admin-password "$FRAPPE_ADMIN_PASSWORD" \
